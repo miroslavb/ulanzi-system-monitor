@@ -36,7 +36,9 @@ Then in the plugin's **Host Switch** key settings, add the host with address
 ## Endpoints
 
 - `GET /metrics` (or `GET /`) → `{ host, platform, cpu, mem:{pct,usedGB,totalGB}, cores, temp, uptime, ts }`
-  (`temp` = CPU °C from Linux thermal zones, or `null` where no sensor is exposed)
+  (`temp` = CPU °C selected across Linux thermal-zone and hwmon sensors, preferring
+  CPU sensors such as `coretemp`/`k10temp` over generic ACPI board readings; `null`
+  where no valid sensor is exposed)
 - `GET /healthz` → `ok`
 
 ## Security

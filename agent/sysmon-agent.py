@@ -28,6 +28,21 @@ from urllib.parse import urlparse, parse_qs
 _TEMP_PRI = ["x86_pkg_temp", "cpu-thermal", "cpu_thermal", "coretemp", "k10temp", "soc_thermal", "soc", "acpitz"]
 
 
+def _select_temp(zones, hwmon):
+    """Select one CPU temperature from thermal-zone and hwmon readings."""
+    sensors = {}
+    for source in (zones, hwmon):
+        for name, value in source.items():
+            if 0 < value < 200000:
+                sensors[name] = max(value, sensors.get(name, value))
+    for name in _TEMP_PRI:
+        if name in sensors:
+            return round(sensors[name] / 1000)
+    if sensors:
+        return round(max(sensors.values()) / 1000)
+    return None
+
+
 def _read_temp():
     """CPU temperature in whole °C, or None where unavailable (e.g. VMs)."""
     zones = {}
@@ -35,24 +50,18 @@ def _read_temp():
         try:
             t = open(z + "/type").read().strip()
             v = int(open(z + "/temp").read().strip())
-            if 0 < v < 200000:
-                zones.setdefault(t, v)
+            zones.setdefault(t, v)
         except Exception:
             pass
-    for p in _TEMP_PRI:
-        if p in zones:
-            return round(zones[p] / 1000)
-    if zones:
-        return round(max(zones.values()) / 1000)
-    for h in glob.glob("/sys/class/hwmon/hwmon*"):   # x86 boxes that only expose hwmon
+    hwmon = {}
+    for h in glob.glob("/sys/class/hwmon/hwmon*"):
         try:
-            if open(h + "/name").read().strip() in ("coretemp", "k10temp", "cpu_thermal", "cpu-thermal"):
-                v = int(open(h + "/temp1_input").read().strip())
-                if 0 < v < 200000:
-                    return round(v / 1000)
+            name = open(h + "/name").read().strip()
+            v = int(open(h + "/temp1_input").read().strip())
+            hwmon.setdefault(name, v)
         except Exception:
             pass
-    return None
+    return _select_temp(zones, hwmon)
 
 PORT = int(os.environ.get("SYSMON_AGENT_PORT", "9888"))
 BIND = os.environ.get("SYSMON_AGENT_BIND", "0.0.0.0")

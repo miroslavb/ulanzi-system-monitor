@@ -79,6 +79,7 @@ for the agent, the Python variant, the systemd unit, and the HA-adapter.
                            # plugin + the agent bundle into dist/
 node test/test-sysmon.mjs  # settings, layout, SVG render+slicing, host-switch
                            # cycle, URL normalisation, remote-sampler resilience
+python3 -m unittest -v test/test_agent.py  # Python-agent sensor selection
 ```
 
 ## Project layout
@@ -90,7 +91,7 @@ ulanzi-system-monitor/
 │   │                                     render, settings, layout, mdi-lite)
 │   └── property-inspector/               graph + Host Switch settings UIs
 ├── agent/                                sysmon-agent (node + python), ha-adapter, systemd unit
-├── test/                                 node test suite (no device needed)
+├── test/                                 Node + Python agent tests (no device needed)
 └── pack.sh                               build the release zips
 ```
 
