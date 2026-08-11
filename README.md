@@ -54,6 +54,7 @@ and another for Memory.
 | **This PC** (local) | Node `os` — the machine running Ulanzi Studio (temp on Linux only) |
 | **Remote host** | [`sysmon-agent`](agent/) on the host, polled over Tailscale (HTTP) |
 | **Home Assistant / NAS / API-only** | [`ha-adapter`](agent/) reads HA system sensors and re-serves them |
+| **NVIDIA Jetson (jtop)** | `jtop-agent` in [jetson-lab](https://github.com/miroslavb/jetson-lab) re-serves `/api/stats` with `jetson` (CPU) and `?host=gpu` (GPU) views |
 
 The plugin keeps a rolling history per source; the Host Switch key selects which
 one all graph keys display.
