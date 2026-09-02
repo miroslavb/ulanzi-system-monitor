@@ -1,9 +1,15 @@
 [Unit]
 Description=Ulanzi System Monitor agent (CPU/RAM metrics for the Ulanzi Deck plugin)
 After=network-online.target tailscaled.service
-Wants=network-online.target
+Wants=network-online.target tailscaled.service
 
 [Service]
+# If you set SYSMON_AGENT_BIND to a Tailscale IP (recommended below), uncomment
+# this and substitute that IP. `After=tailscaled.service` is NOT enough on its
+# own: tailscaled having started does not mean the tailnet address is assigned
+# yet, so the agent can come up first and die with "Cannot assign requested
+# address", staying dead until someone restarts it by hand.
+# ExecStartPre=/usr/bin/timeout 60 /bin/sh -c 'until /usr/sbin/ip -4 addr show dev tailscale0 | /usr/bin/grep -Fq "100.x.y.z/"; do /usr/bin/sleep 1; done'
 # Adjust the node path if needed: `which node`
 ExecStart=/usr/bin/node /opt/sysmon-agent/sysmon-agent.mjs
 Environment=SYSMON_AGENT_PORT=9888

@@ -79,3 +79,11 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now sysmon-agent
 systemctl status sysmon-agent
 ```
+
+**If you set `SYSMON_AGENT_BIND` to a Tailscale IP, uncomment the
+`ExecStartPre` line in the unit and put that IP in it.** `After=tailscaled.service`
+alone is not enough: the unit only waits for tailscaled to *start*, not for the
+tailnet address to be *assigned*. Without the guard the agent can come up first,
+fail with `Cannot assign requested address`, and then stay dead after every
+reboot until someone restarts it by hand — the failure looks like "the agent
+randomly stops surviving reboots".
